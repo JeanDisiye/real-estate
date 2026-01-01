@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model Property {
+  id          Int    @id @default(autoincrement())
+  title       String
+  description String
+  price       Int
+  address     String
+  city        String
+  bedrooms    Int
+  bathrooms   Int
+  area        Int
+
+  // 🔧 FIX 1: enum replaced with String (SQLite does not support enums)
+  status String @default("FOR_SALE")
+
+  images PropertyImage[]
+
+  // 🔧 FIX 2: add back-reference for Inquiry relation
+  inquiries Inquiry[]
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
+
+model PropertyImage {
+  id         Int     @id @default(autoincrement())
+  url        String
+  isFeatured Boolean @default(false)
+
+  property   Property @relation(fields: [propertyId], references: [id], onDelete: Cascade)
+  propertyId Int
+}
+
+model Inquiry {
+  id      Int     @id @default(autoincrement())
+  name    String
+  email   String
+  phone   String?
+  message String
+
+  property   Property? @relation(fields: [propertyId], references: [id])
+  propertyId Int?
+
+  createdAt DateTime @default(now())
+}
